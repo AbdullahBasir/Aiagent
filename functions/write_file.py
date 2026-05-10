@@ -1,4 +1,5 @@
 import os
+from google.genai import types
 
 def write_file(working_directory, file_path, content):
 
@@ -12,12 +13,29 @@ def write_file(working_directory, file_path, content):
         if os.path.isdir(norm_path):
             return f'Error: Cannot write to "{file_path}" as it is a directory'
         
-        parent = os.path.dirname(norm_path)
-        os.makedirs(parent, exist_ok=True)
+        os.makedirs(os.path.dirname(norm_path), exist_ok=True)
 
         with open(norm_path, mode="w") as w:
             w.write(content)
-            return f'Successfully wrote to "{file_path}" ({len(content)} characters written)'
+        return f'Successfully wrote to "{file_path}" ({len(content)} characters written)'
     except Exception as e:
         return f"Error: {e}"
 
+schema_write_file = types.FunctionDeclaration(
+    name="write_file",
+    description="writes the content and length within a file",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="The relative path of the working file",
+            ),
+            "content": types.Schema(
+                type=types.Type.STRING,
+                description="The content within the file",
+            ),
+        },
+        required=["file_path", "content"],
+    ),
+)
